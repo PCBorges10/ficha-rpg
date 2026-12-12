@@ -1,0 +1,3 @@
+O servidor cria automaticamente nesta pasta o arquivo personagens.sqlite3.
+Esse arquivo e o banco de dados local onde todas as fichas sao salvas.
+Faca uma copia desse arquivo (com o servidor fechado) para ter um backup completo.

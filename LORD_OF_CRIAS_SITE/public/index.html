@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#080c0b" />
+  <meta name="description" content="Ficha interativa de personagens do LORD OF CRIAS RPG" />
+  <title>LORD OF CRIAS · Ficha de Personagem</title>
+  <link rel="stylesheet" href="/style.css?v=4" />
+  <script src="/app.js?v=4" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+  <section id="authOverlay" class="auth-overlay" aria-label="Acesso ao LORD OF CRIAS">
+    <div class="auth-card frame">
+      <div class="auth-glyph">✦</div>
+      <div class="auth-eyebrow">PORTAL DOS AVENTUREIROS</div>
+      <h1>LORD <span>OF</span> CRIAS</h1>
+      <p id="authDescription">Entre na sua conta para abrir suas fichas.</p>
+      <div class="auth-modes">
+        <button type="button" class="auth-mode active" id="authLoginMode">Entrar</button>
+        <button type="button" class="auth-mode" id="authRegisterMode">Criar conta</button>
+      </div>
+      <form id="authForm">
+        <label class="input-label">NOME DE USUÁRIO
+          <input id="authUsername" type="text" minlength="3" maxlength="24" autocomplete="username" required placeholder="Seu apelido" />
+        </label>
+        <label class="input-label">SENHA
+          <input id="authPassword" type="password" minlength="10" maxlength="200" autocomplete="current-password" required placeholder="Mínimo de 10 caracteres" />
+        </label>
+        <label class="input-label" id="inviteField" hidden>CÓDIGO DE CONVITE DO MESTRE
+          <input id="authInvite" type="text" maxlength="120" autocomplete="off" placeholder="LOC-..." />
+        </label>
+        <button class="primary-btn full" type="submit" id="authSubmit">Entrar</button>
+        <div id="authError" class="auth-error" role="alert" hidden></div>
+      </form>
+      <div class="auth-foot">Fichas privadas • Seu mundo, suas histórias</div>
+    </div>
+  </section>
+  <div class="app-shell" id="appShell" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✦</div>
+        <div>
+          <div class="brand-eyebrow">FICHA DIGITAL • RPG</div>
+          <div class="brand-name">LORD <span>OF</span> CRIAS</div>
+        </div>
+      </div>
+      <nav class="topnav" aria-label="Navegação principal">
+        <button class="tab active" type="button" data-tab="character"><span>01</span> Personagem</button>
+        <button class="tab" type="button" data-tab="powers"><span>02</span> Habilidades &amp; Magias</button>
+        <button class="tab" type="button" data-tab="transformations" id="transformationsTab" hidden><span>03</span> Transformações</button>
+      </nav>
+      <div class="top-actions">
+        <span class="account-name" id="currentUser"></span>
+        <button id="newInvite" type="button" class="small-action" hidden>＋ Convite</button>
+        <button id="logoutButton" type="button" class="logout-btn" title="Sair da conta">Sair</button>
+        <span class="autosave-status" id="saveStatus" role="status">Conectando...</span>
+        <button class="dice-btn" type="button" id="rollD20" title="Rolar um dado de vinte lados">◈ <span>1d20</span></button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside class="sidebar">
+        <div class="side-kicker">SEU GRIMÓRIO</div>
+        <h2>Personagens</h2>
+        <p class="side-note">As fichas ficam salvas no computador do mestre.</p>
+        <label for="characterSelect" class="field-caption">FICHA ATIVA</label>
+        <select id="characterSelect" class="control-select"></select>
+        <button type="button" id="newCharacter" class="primary-btn full">＋ Criar personagem</button>
+        <div class="divider-rule"></div>
+        <div class="side-kicker">ARQUIVO</div>
+        <button type="button" id="exportCharacter" class="side-btn">⇩ Exportar ficha .json</button>
+        <button type="button" id="importCharacter" class="side-btn">⇧ Importar ficha .json</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden />
+        <button type="button" id="deleteCharacter" class="side-btn danger">⌫ Excluir personagem</button>
+        <div class="divider-rule"></div>
+        <div class="sidebar-scroll-message">
+          <span class="symbol" aria-hidden="true">✧</span>
+          <div>"Toda lenda começa com um nome."</div>
+          <small>ARQUIVOS DE AVENTUREIROS</small>
+        </div>
+        <div class="side-footer">BANCO PRIVADO <span class="online-dot"></span></div>
+      </aside>
+
+      <main id="main" class="main-content">
+        <div id="emptyMessage" class="empty-state" hidden>
+          <h2>O arquivo está vazio</h2>
+          <p>Crie seu primeiro aventureiro para começar a preencher a ficha.</p>
+          <button type="button" id="emptyNew" class="primary-btn">＋ Criar personagem</button>
+        </div>
+
+        <section id="characterPage" class="page-view">
+          <div class="page-overline">REGISTRO DE AVENTUREIRO <span class="line"></span> FICHA DO PERSONAGEM</div>
+          <div class="page-heading">
+            <div><div class="small-upper">IDENTIFICAÇÃO</div><h1>Seu personagem<span class="green-point">.</span></h1></div>
+            <div class="heading-info"><span class="character-level" id="levelHeading">NÍVEL 1</span><div class="heading-side">ATRIBUTOS • COMBATE • PERÍCIAS</div></div>
+          </div>
+
+          <div class="hero-grid">
+            <section class="profile-section frame">
+              <div class="section-tag">IDENTIDADE</div>
+              <label class="input-label">NOME DO PERSONAGEM
+                <input type="text" maxlength="80" autocomplete="off" placeholder="Como se chama?" data-bind="identity.name" />
+              </label>
+              <div class="identity-row identity-with-level">
+                <label class="input-label">CLASSE
+                  <input type="text" maxlength="60" placeholder="Ex.: Guerreiro" data-bind="identity.className" />
+                </label>
+                <label class="input-label">RAÇA
+                  <input type="text" maxlength="60" placeholder="Ex.: Humano" data-bind="identity.race" />
+                </label>
+                <label class="input-label level-field">NÍVEL
+                  <input type="number" min="1" max="999" step="1" placeholder="1" data-bind="identity.level" aria-label="Nível do personagem" />
+                </label>
+              </div>
+              <div class="subsection-heading">ATRIBUTOS <span>✧</span></div>
+              <div class="stats-grid">
+                <label class="stat-hex"><span>FOR</span><input type="number" step="1" data-bind="attributes.FOR" aria-label="Força" /></label>
+                <label class="stat-hex"><span>AGI</span><input type="number" step="1" data-bind="attributes.AGI" aria-label="Agilidade" /></label>
+                <label class="stat-hex"><span>VIG</span><input type="number" step="1" data-bind="attributes.VIG" aria-label="Vigor" /></label>
+                <label class="stat-hex"><span>INT</span><input type="number" step="1" data-bind="attributes.INT" aria-label="Inteligência" /></label>
+                <label class="stat-hex"><span>PRE</span><input type="number" step="1" data-bind="attributes.PRE" aria-label="Presença" /></label>
+              </div>
+              <p class="detail-note">Modificadores e testes ficam para a próxima etapa, após definirmos suas regras.</p>
+            </section>
+
+            <section class="portrait-section frame" aria-label="Retrato do personagem">
+              <div class="portrait-inner">
+                <div class="portrait-lines" aria-hidden="true"></div>
+                <div class="portrait-placeholder" id="portraitPlaceholder" aria-hidden="true">
+                  <svg viewBox="0 0 240 360" role="img" aria-label="Silhueta de aventureiro">
+                    <path d="M91 52 Q120 -2 150 54 L145 91 Q178 120 162 159 L210 207 224 329 Q120 363 16 329 L30 207 78 159 Q63 122 93 90 Z" fill="#25372d" />
+                    <path d="M98 53 Q117 30 143 57 L144 95 Q152 121 120 134 Q89 120 96 95 Z" fill="#566a56" />
+                    <path d="M94 53 Q119 -1 151 59 L158 90 140 81 121 46 101 78 83 93Z" fill="#151d1a" />
+                    <path d="M75 169 Q121 205 169 170 L190 250 180 345 60 345 48 251 Z" fill="#425746" />
+                    <path d="M59 234 L178 271 M56 261 L191 226" stroke="#a1b99a" stroke-width="13" opacity=".5" />
+                    <path d="M120 180 L120 318" stroke="#172b20" stroke-width="4" />
+                    <path d="M62 300 L184 300" stroke="#172b20" stroke-width="16" />
+                  </svg>
+                </div>
+                <img id="portraitImage" class="portrait-image" alt="Retrato do personagem" hidden />
+                <div class="portrait-title"><span>ARQUIVO VISUAL</span> <strong id="portraitName">DESCONHECIDO</strong></div>
+              </div>
+              <label class="image-upload" for="portraitFile">⬆ Adicionar / trocar retrato</label>
+              <input id="portraitFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+              <small class="portrait-instruction">PNG, JPG ou WEBP • máximo 1 MB</small>
+            </section>
+
+            <section class="combat-section frame">
+              <div class="section-tag">ESTADO ATUAL</div>
+              <div class="combat-heading"><h2>Combate</h2><span class="green-orbit">✳</span></div>
+              <div class="defense-row"><div><span class="small-upper">DEFESA</span><span class="defense-symbol">⬡</span></div><input class="large-number" type="number" data-bind="resources.defense" aria-label="Defesa" /></div>
+              <div class="resource-block">
+                <div class="resource-head"><span>♥ VIDA</span><strong id="lifeSummary">0 / 0</strong></div>
+                <div class="resource-track"><div id="lifeBar" class="resource-fill life-fill"></div></div>
+                <div class="resource-controls">
+                  <button type="button" data-adjust="resources.lifeCurrent:-1" title="Diminuir vida">−</button>
+                  <label>Atual <input type="number" min="0" data-bind="resources.lifeCurrent" /></label>
+                  <button type="button" data-adjust="resources.lifeCurrent:1" title="Aumentar vida">+</button>
+                  <label>Máx. <input type="number" min="0" data-bind="resources.lifeMax" /></label>
+                </div>
+              </div>
+              <div class="resource-block">
+                <div class="resource-head"><span>◈ DETERMINAÇÃO</span><strong id="detSummary">0 / 0</strong></div>
+                <div class="resource-track"><div id="detBar" class="resource-fill det-fill"></div></div>
+                <div class="resource-controls">
+                  <button type="button" data-adjust="resources.determinationCurrent:-1" title="Diminuir determinação">−</button>
+                  <label>Atual <input type="number" min="0" data-bind="resources.determinationCurrent" /></label>
+                  <button type="button" data-adjust="resources.determinationCurrent:1" title="Aumentar determinação">+</button>
+                  <label>Máx. <input type="number" min="0" data-bind="resources.determinationMax" /></label>
+                </div>
+              </div>
+              <div class="compact-stats">
+                <label class="input-label">DESLOCAMENTO (m)
+                  <input type="number" step="0.5" min="0" data-bind="resources.movementMeters" />
+                </label>
+                <div class="tile-stat"><span>QUADRADOS</span><strong id="movementTiles">0</strong><small>1,5 m cada</small></div>
+              </div>
+              <label class="input-label block-label">RESISTÊNCIAS
+                <textarea rows="3" placeholder="Anote suas resistências..." data-bind="resources.resistances"></textarea>
+              </label>
+            </section>
+          </div>
+
+          <div class="lower-grid">
+            <section class="frame skills-section">
+              <div class="section-heading"><div><div class="section-tag">CONHECIMENTOS</div><h2>Perícias</h2></div><span class="section-count" id="trainedCount">0 treinadas</span></div>
+              <div class="skills-table-wrap">
+                <table class="skills-table">
+                  <thead><tr><th>PERÍCIA</th><th>ATRIB.</th><th>GRAU</th></tr></thead>
+                  <tbody id="skillsBody"></tbody>
+                </table>
+              </div>
+              <p class="detail-note">Selecione o grau de cada perícia: não treinado, treinado, perito ou expert.</p>
+            </section>
+            <div class="right-stack">
+              <section class="frame equipment-section">
+                <div class="section-heading"><div><div class="section-tag">ARSENAL</div><h2>Ataques / Armas</h2></div><button type="button" class="small-action" id="addNormalAttack" data-add="attacks">＋ Adicionar</button></div>
+                <div id="attacksList" class="editable-list"></div>
+              </section>
+              <section class="frame equipment-section">
+                <div class="section-heading"><div><div class="section-tag">PERTENCES</div><h2>Inventário</h2></div><button type="button" class="small-action" data-add="inventory">＋ Item</button></div>
+                <div class="money-row">
+                  <label class="input-label gold-input">✦ PEÇAS DE OURO
+                    <input type="number" min="0" step="1" data-bind="gold" aria-label="Peças de ouro" />
+                  </label>
+                  <label class="input-label weight-input">PESO MÁX.
+                    <input type="number" min="0" step="0.1" data-bind="carryMax" aria-label="Peso máximo" />
+                  </label>
+                </div>
+                <div class="weight-display" id="weightStatus">Peso no inventário: 0 / 0</div><p class="item-intro">Itens com imagem, raridade, descrição e informações importantes. Toque na setinha para abrir os detalhes.</p><input id="itemImageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                <div id="inventoryList" class="editable-list"></div>
+              </section>
+              <section class="frame objectives-section">
+                <div class="section-heading"><div><div class="section-tag">O QUE MOVE VOCÊ?</div><h2>Objetivos / Personalidade</h2></div></div>
+                <textarea rows="7" placeholder="Seu passado, seus juramentos, o que busca nesta jornada..." data-bind="objectives"></textarea>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section id="powersPage" class="page-view" hidden>
+          <div class="page-overline">REGISTRO DE AVENTUREIRO <span class="line"></span> HABILIDADES & MAGIAS</div>
+          <div class="page-heading">
+            <div><div class="small-upper">ARSENAL DE PODERES</div><h1>Habilidades <em>&amp;</em> Magias<span class="green-point">.</span></h1></div>
+            <div class="heading-info"><span class="character-level" id="powerLevelHeading">NÍVEL 1</span><div class="heading-side" id="powersOwner">PERSONAGEM</div></div>
+          </div>
+          <div class="powers-intro frame"><span class="intro-icon">✣</span><p>Registre os poderes e feitiços do seu personagem. O custo aparece em <strong>Pontos de Determinação (PD)</strong>. Abra a setinha de cada poder para consultar a descrição. Os custos não são descontados automaticamente.</p></div>
+          <div class="powers-grid">
+            <section class="frame powers-card">
+              <div class="section-heading"><div><div class="section-tag">TALENTOS E TÉCNICAS</div><h2>Habilidades</h2></div><button class="small-action" type="button" data-add="abilities">＋ Nova habilidade</button></div>
+              <div id="abilitiesList" class="power-list"></div>
+            </section>
+            <section class="frame powers-card">
+              <div class="section-heading"><div><div class="section-tag">GRIMÓRIO PESSOAL</div><h2>Magias</h2></div><button class="small-action" type="button" data-add="spells">＋ Nova magia</button></div>
+              <div id="spellsList" class="power-list"></div>
+            </section>
+          </div>
+        </section>
+        <section id="transformationsPage" class="page-view" hidden>
+          <div class="page-overline">REGISTRO DE AVENTUREIRO <span class="line"></span> MODOS E TRANSFORMAÇÕES</div>
+          <div class="page-heading">
+            <div><div class="small-upper">SEU PODER OCULTO</div><h1>Transformações<span class="green-point">.</span></h1></div>
+            <div class="heading-info"><span class="character-level" id="transformationLevelHeading">NÍVEL 1</span><div class="heading-side" id="transformationOwner">PERSONAGEM</div></div>
+          </div>
+          <div class="powers-intro frame"><span class="intro-icon">✦</span><p>Ative ou desative um modo com um clique. Os atributos, a vida, a determinação, a defesa e os ataques da ficha principal são atualizados automaticamente. O modo normal fica preservado.</p></div>
+          <div class="transformation-active frame" id="transformationActive"></div>
+          <div class="transformation-modes" id="transformationModes"></div>
+          <section class="frame transformation-admin" id="transformationAdmin" hidden>
+            <div class="section-heading"><div><div class="section-tag">EXCLUSIVO DO MESTRE</div><h2>Configurar modos</h2></div><button type="button" class="small-action" id="addTransformation">＋ Novo modo</button></div>
+            <label class="transformation-master-toggle"><input type="checkbox" id="enableTransformations" /> Liberar a aba de transformações para o jogador desta ficha</label>
+            <p class="detail-note">Somente o mestre configura quais personagens podem se transformar. Os bônus são somados à ficha normal e nunca substituem os atributos permanentes.</p>
+            <div id="transformationConfigList" class="transformation-config-list"></div>
+          </section>
+        </section>
+        <footer class="main-footer">LORD OF CRIAS <span>✦</span> O DESTINO É ESCRITO POR QUEM JOGA <span>✦</span> V3</footer>
+      </main>
+    </div>
+  </div>
+  <dialog id="inviteDialog" class="invite-dialog">
+    <div class="auth-eyebrow">CONVITE DE AVENTUREIRO</div>
+    <h2>Convide um jogador</h2>
+    <p>Envie este código apenas para o amigo que vai criar a conta. Ele só funciona uma vez.</p>
+    <input id="inviteCodeOutput" type="text" readonly aria-label="Código do convite" />
+    <div class="invite-buttons"><button id="copyInvite" type="button" class="primary-btn">Copiar código</button>
+    <button id="closeInvite" type="button" class="logout-btn">Fechar</button></div>
+  </dialog>
+  <div id="toast" class="toast" aria-live="polite" role="status"></div>
+</body>
+</html>
